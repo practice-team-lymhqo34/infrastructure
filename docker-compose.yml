@@ -3,7 +3,7 @@ services:
   # ── API GATEWAY ───────────────────────────
   nginx:
     image: nginx:stable-alpine
-    container_name: lofiflow_gateway
+    container_name: logiflow_gateway
     ports:
       - "80:80"
     volumes:
@@ -16,9 +16,9 @@ services:
   # ── FRONTEND ──────────────────────────────
   frontend:
     build:
-      context: ../../frontend
-      dockerfile: deployment/Dockerfile
-    container_name: lofiflow_frontend
+      context: ../frontend
+      dockerfile: ../frontend/deployment/Dockerfile
+    container_name: logiflow_frontend
     restart: unless-stopped
     depends_on:
       - seaweedfs
@@ -26,32 +26,32 @@ services:
   # ── BACKEND ───────────────────────────────
   backend:
     build:
-      context: ../../backend
-      dockerfile: deployment/Dockerfile
-    container_name: lofiflow_backend
+      context: ../backend
+      dockerfile: ../backend/deployment/Dockerfile
+    container_name: logiflow_backend
     restart: unless-stopped
     depends_on:
       - db
     env_file:
-      - ../.env.backend
+      - .env.backend
 
   # ── DATABASE ──────────────────────────────
   db:
     image: postgres:17-alpine
-    container_name: lofiflow_db
+    container_name: logiflow_db
     restart: unless-stopped
     env_file:
-      - ../.env.db
+      - .env.db
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
   # ── PGADMIN ───────────────────────────────
   pgadmin:
     image: dpage/pgadmin4:latest
-    container_name: lofiflow_pgadmin
+    container_name: logiflow_pgadmin
     restart: unless-stopped
     env_file:
-      - ../.env.pgadmin
+      - .env.pgadmin
     ports:
       - "5050:80"
     depends_on:
@@ -62,7 +62,7 @@ services:
   # ── S3 STORAGE ────────────────────────────
   seaweedfs:
     image: chrislusf/seaweedfs:4.20
-    container_name: lofiflow_s3_storage
+    container_name: logiflow_s3_storage
     ports:
       - "8333:8333"
     command: "mini -dir=/data"
@@ -72,7 +72,7 @@ services:
 
   s3-init:
     image: amazon/aws-cli:2.34.30
-    container_name: lofiflow_s3_init
+    container_name: logiflow_s3_init
     depends_on:
       - seaweedfs
     environment:

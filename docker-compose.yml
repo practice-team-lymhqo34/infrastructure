@@ -66,7 +66,7 @@ services:
     ports:
       - "8333:8333"
       - "23646:23646"
-    command: "mini -dir=/data"
+    command: "server -dir=/data -filer -s3"
     volumes:
       - s3_data:/data
     restart: unless-stopped
@@ -81,15 +81,15 @@ services:
       - AWS_SECRET_ACCESS_KEY=dummysecret
       - AWS_DEFAULT_REGION=us-east-1
     volumes:
-      - ../../frontend/deployment/policy.json:/tmp/policy.json
-      - ../../frontend/public:/tmp/public
+      - ../frontend/deployment/policy.json:/tmp/policy.json
+      - ../frontend/public:/tmp/public
     entrypoint: ["/bin/sh", "-c"]
     command: >
       "
       sleep 5;
       aws --endpoint-url http://seaweedfs:8333 s3 mb s3://public-images || true;
       aws --endpoint-url http://seaweedfs:8333 s3api put-bucket-policy --bucket public-images --policy file:///tmp/policy.json;
-      aws --endpoint-url http://seaweedfs:8333 s3 sync /tmp/public s3://public-images --delete;
+      aws --endpoint-url http://seaweedfs:8333 s3 sync /tmp/public s3://public-images;
       echo 'S3 Bucket initialized successfully!';
       "
 

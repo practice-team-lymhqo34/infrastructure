@@ -30,8 +30,6 @@ services:
       dockerfile: ../backend/deployment/Dockerfile
     container_name: logiflow_backend
     restart: unless-stopped
-    ports:
-      - "8000:8000"
     depends_on:
       - db
     env_file:
@@ -42,8 +40,6 @@ services:
     image: postgres:17-alpine
     container_name: logiflow_db
     restart: unless-stopped
-    ports:
-      - "5433:5432"
     env_file:
       - .env.db
     volumes:
@@ -69,8 +65,8 @@ services:
     container_name: logiflow_s3_storage
     ports:
       - "8333:8333"
-      - "9333:9333"
-    command: "mini -dir=/data"
+      - "23646:8888"
+    command: "server -dir=/data -s3 -ip=seaweedfs"
     volumes:
       - s3_data:/data
     restart: unless-stopped
@@ -86,11 +82,17 @@ services:
       - AWS_DEFAULT_REGION=us-east-1
     volumes:
       - ../frontend/deployment/policy.json:/tmp/policy.json
-      - ../frontend/public:/tmp/public
-    entrypoint:
-      - "/bin/sh"
-      - "-c"
-      - "sleep 5 && aws --endpoint-url http://seaweedfs:8333 s3 mb s3://public-images || true && aws --endpoint-url http://seaweedfs:8333 s3api put-bucket-policy --bucket public-images --policy file:///tmp/policy.json && aws --endpoint-url http://seaweedfs:8333 s3 sync /tmp/public s3://public-images --delete && echo 'S3 Bucket initialized successfully!'"
+      - D:/practice/logiflow-app/frontend/public:/tmp/public
+    entrypoint: ["/bin/sh", "-c"]
+    command: >
+      "
+      sleep 5;
+      aws --endpoint-url http://seaweedfs:8333 s3 mb s3://public-images || true;
+      aws --endpoint-url http://seaweedfs:8333 s3api put-bucket-policy --bucket public-images --policy file:///tmp/policy.json;
+      aws --endpoint-url http://seaweedfs:8333 s3 sync /tmp/public s3://public-images --delete;
+      echo 'S3 Bucket initialized successfully!';
+      "
+
 volumes:
   postgres_data:
   pgadmin_data:

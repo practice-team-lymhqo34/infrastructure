@@ -65,8 +65,8 @@ services:
     container_name: logiflow_s3_storage
     ports:
       - "8333:8333"
-      - "23646:8888"
-    command: "server -dir=/data -s3 -ip=seaweedfs"
+      - "23646:23646"
+    command: "mini -dir=/data"
     volumes:
       - s3_data:/data
     restart: unless-stopped
@@ -81,8 +81,8 @@ services:
       - AWS_SECRET_ACCESS_KEY=dummysecret
       - AWS_DEFAULT_REGION=us-east-1
     volumes:
-      - ../frontend/deployment/policy.json:/tmp/policy.json
-      - D:/practice/logiflow-app/frontend/public:/tmp/public
+      - ../../frontend/deployment/policy.json:/tmp/policy.json
+      - ../../frontend/public:/tmp/public
     entrypoint: ["/bin/sh", "-c"]
     command: >
       "
